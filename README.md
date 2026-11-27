@@ -4,19 +4,11 @@ Source for the standalone Arabic RTL web app. Detailed lessons across purificati
 
 Content status: verification against printed sources is in progress. `node tools/review.js` currently reports 95 declared content gaps across 77 lessons and 550 school-difference rows. Treat any row marked "قيد الاستكمال" or "خارج نطاق هذا الدرس" as unfinished, not as a settled ruling.
 
-## Quick start: edit and build
-1. Clone the repo.
-2. Edit the files listed below: lesson text in `data.js`, adhkar in `adhkar_data.js`, screens and behavior in `app.js`, looks in `style.css`.
-3. Run `python3 build.py`. It writes `output/fiqh-alruh.html`, one self-contained file you open in any browser.
-4. If you removed lesson ids on purpose, run `python3 build.py --approve-removal`.
-5. Optional checks: `node tools/cdp.js` (needs Chrome), `node tools/review.js` (writes `output/fiqh-alruh-review-handoff.md`).
-This repository has no tokens, passwords or signing keys. It starts with a clean single-commit history taken from the main branch of the original repo at version 0.37.
-
 ## Files
 - `data.js`: fiqh content (lessons, evidence, school differences, quizzes, reflections, situations). Edit fiqh content here.
 - `adhkar_data.js`: adhkar, tasbih and dua sections with sources and meaning cells (`window.ADHKAR_SECTIONS`).
 - `calc_engine.js`: engine of an inheritance calculator that was built and then removed from the app on request. It is still inlined by build.py but nothing in the interface calls it.
-- `gen/`: historical scripts that were used to write lesson content into data.js. They contain absolute paths from the original machine and are kept for reference only; you do not need them to edit or build.
+- `gen/`: scripts that merge the Quran and Fara'id chapters into data.js.
 - `app.js`: screens, routing, buttons, state, saving, search, quizzes, notes.
 - `style.css`: colors, layout, dark mode.
 - `fonts.css`: Amiri and IBM Plex Sans Arabic embedded as base64 (open fonts, SIL OFL) so the app works offline.
@@ -46,14 +38,18 @@ This repository has no tokens, passwords or signing keys. It starts with a clean
 3. `node tools/pdf.js` makes `output/fiqh-alruh-mobile.pdf`.
 
 ## Android APK
-- `android/` builds a signed APK from `output/fiqh-alruh.html` with `android/build.sh` (see `android/README.md`). The signing keystore and its password are NOT in this repository. To build your own APK, create your own key (instructions at the top of `android/build.sh`). An update installs over an older version only if it is signed with the same key.
-- `android/app/assets/index.html` is a copy of the web build that `build.sh` refreshes; you do not edit it by hand.
+- Current build: version 0.37 (versionCode 37, built from main after the remove-notcovered merge, package `app.fiqhalruh`), made with `android/build.sh` from `output/fiqh-alruh.html`. It has the same content and features as the web build in `docs/index.html` (GitHub Pages), including evidence and madhhab positions under each point in all chapters.
+- Web build (docs/index.html, GitHub Pages) and the APK (versionCode 37) are in sync as of the merge that includes this line.
+- `fiqh-alruh-android-v0.14.apk` at the repo root is an old build kept only for history. Do not use it. APK files are signed with a private key that is not in this repo.
 
 ## Notes
 - Saving: bookmarks, notes, progress and settings are stored in the browser (localStorage) on this device only. If storage is blocked they stay in memory until the page closes and a notice shows. Nothing syncs. Settings has a manual backup: "تجهيز النسخة" shows a text you copy and keep; pasting it back and pressing "استرجاع" (twice) restores notes, bookmarks and progress.
 - Sources: every ruling has a source field in `data.js`. Items not checked against a source are marked "خارج نطاق هذا الدرس" (outside the scope of this lesson). Re-check evidence against published texts before changing it.
-- Deployment: the same single HTML file can be put on any static host.
+- Deployment: the same single HTML file can be put on any static host. Publication details are not part of this source.
 
 ## Scholar-review handoff
 `node tools/review.js` writes a review handoff markdown file from `data.js`: every lesson, its sources, and every school cell that has no documented position. Review comments can be tied to a lesson id and a khilaf row id. The app is an intermediate preview and has not been reviewed by a scholar.
 Visual checks: `node tools/vis.js` (tablet, dark, large font screenshots). Content checks: `LESSONS=a,b node tools/cdp.js`.
+
+## Data layout (one file per bab)
+Edit content in `data/NN_bab_<id>.js` (one file per chapter), not in `data.js`. `python3 build.py` joins `data/*.js` in name order into `data.js` (generated, kept for the tools) and builds `output/fiqh-alruh.html`. Splitting was byte-identical to the previous data.js.

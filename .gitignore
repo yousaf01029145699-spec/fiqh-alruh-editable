@@ -4,4 +4,3 @@ keys/
 *.keystore
 build/
 __pycache__/
-output/*-review-handoff.md
